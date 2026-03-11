@@ -123,7 +123,7 @@ def drive_applications(drive_id):
     if current_user.company.approval_status != 'approved':
         abort(403)
     
-    drive = PlacementDrive.query.filter_by(id = drive_id).get_or_404()
+    drive = PlacementDrive.query.get_or_404(drive_id)
     
     if current_user.company.id != drive.company.id :
         abort(403)
