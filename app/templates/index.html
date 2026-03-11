@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Home - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+
+        <h2 class="mb-1">Welcome to the Placement Portal</h2>
+        <p class="text-muted mb-4">Managed by the Institute Placement Cell</p>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <a href="{{ url_for('auth.login') }}" class="btn btn-dark w-100 mb-3">Login</a>
+
+                <hr class="my-3">
+                <p class="text-muted small mb-2">New here? Register as:</p>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('auth.register', role='student') }}" class="btn btn-outline-primary">Student Registration</a>
+                    <a href="{{ url_for('auth.register', role='company') }}" class="btn btn-outline-secondary">Company Registration</a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

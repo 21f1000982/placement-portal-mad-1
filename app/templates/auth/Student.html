@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Student Registration - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+
+        <h4 class="mb-3">Student Registration</h4>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <h6 class="text-muted mb-3">Account Details</h6>
+
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else "")) }}
+                        {% for error in form.email.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col mb-3">
+                            {{ form.password.label(class="form-label") }}
+                            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
+                            {% for error in form.password.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col mb-3">
+                            {{ form.password_2.label(class="form-label") }}
+                            {{ form.password_2(class="form-control" + (" is-invalid" if form.password_2.errors else "")) }}
+                            {% for error in form.password_2.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+                    <h6 class="text-muted mb-3">Personal Details</h6>
+
+                    <div class="mb-3">
+                        {{ form.name.label(class="form-label") }}
+                        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+                        {% for error in form.name.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.phone.label(class="form-label") }}
+                        {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else "")) }}
+                        {% for error in form.phone.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col mb-3">
+                            {{ form.branch.label(class="form-label") }}
+                            {{ form.branch(class="form-control" + (" is-invalid" if form.branch.errors else "")) }}
+                            {% for error in form.branch.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col mb-3">
+                            {{ form.year.label(class="form-label") }}
+                            {{ form.year(class="form-control" + (" is-invalid" if form.year.errors else "")) }}
+                            {% for error in form.year.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col mb-3">
+                            {{ form.cgpa.label(class="form-label") }}
+                            {{ form.cgpa(class="form-control" + (" is-invalid" if form.cgpa.errors else "")) }}
+                            {% for error in form.cgpa.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.resume_path.label(class="form-label") }}
+                        {{ form.resume_path(class="form-control" + (" is-invalid" if form.resume_path.errors else ""), placeholder="e.g. /resumes/john_doe.pdf") }}
+                        {% for error in form.resume_path.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary w-100") }}
+                </form>
+            </div>
+        </div>
+
+        <p class="text-center text-muted small mt-3">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Login</a>
+        </p>
+
+    </div>
+</div>
+{% endblock %}

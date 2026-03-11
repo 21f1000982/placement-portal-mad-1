@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+{# --- Header with student info --- #}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h4 class="mb-0 fw-semibold">{{ student.name }}</h4>
+                <p class="text-muted small mb-2">{{ student.branch }} &nbsp;·&nbsp; Year {{ student.year }}</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <span class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ student.phone or '—' }}</span>
+                    <span class="small text-muted"><i class="bi bi-envelope me-1"></i>{{ student.user.email }}</span>
+                    <span class="small text-muted"><i class="bi bi-award me-1"></i>CGPA: {{ student.cgpa }}</span>
+                    {% if student.resume_path %}
+                    <a href="{{ student.resume_path }}" target="_blank" class="small text-decoration-none">
+                        <i class="bi bi-file-earmark-text me-1"></i>Resume
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <a href="{{ url_for('student.profile') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-pencil me-1"></i>Edit Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+{# --- Stat Cards --- #}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-send me-1"></i>Total Applied</div>
+                <div class="fs-3 fw-semibold">{{ stats.total }}</div>
+                <a href="{{ url_for('student.application_history') }}" class="stretched-link small text-decoration-none text-secondary">View history →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-hourglass-split me-1"></i>Pending</div>
+                <div class="fs-3 fw-semibold">{{ stats.applied }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-person-check me-1"></i>Shortlisted</div>
+                <div class="fs-3 fw-semibold">{{ stats.shortlisted }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-trophy me-1"></i>Selected</div>
+                <div class="fs-3 fw-semibold">{{ stats.selected }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# --- Recent Applications --- #}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="mb-0 text-muted">Recent Applications</h6>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('student.drives') }}" class="small text-decoration-none">Browse drives →</a>
+        <span class="text-muted small">|</span>
+        <a href="{{ url_for('student.application_history') }}" class="small text-decoration-none">View all →</a>
+    </div>
+</div>
+
+{% if student.applications %}
+<div class="row g-3">
+    {% for app in student.applications | sort(attribute='applied_on', reverse=True) %}
+    {% if loop.index <= 5 %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h6 class="fw-semibold mb-0">{{ app.drive.job_title }}</h6>
+                    {% if app.status == 'applied' %}
+                        <span class="badge bg-primary"><i class="bi bi-send me-1"></i>Applied</span>
+                    {% elif app.status == 'shortlisted' %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-person-check me-1"></i>Shortlisted</span>
+                    {% elif app.status == 'selected' %}
+                        <span class="badge bg-success"><i class="bi bi-trophy me-1"></i>Selected</span>
+                    {% elif app.status == 'rejected' %}
+                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted small mb-1"><i class="bi bi-building me-1"></i>{{ app.drive.company.name }}</p>
+                <p class="text-muted small mb-0"><i class="bi bi-calendar-event me-1"></i>{{ app.applied_on.strftime('%d %b %Y') }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="text-center text-muted py-4">
+    <i class="bi bi-briefcase fs-1 d-block mb-2"></i>
+    <p class="mb-2">You haven't applied to any drives yet.</p>
+    <a href="{{ url_for('student.drives') }}" class="btn btn-sm btn-dark">
+        <i class="bi bi-search me-1"></i>Browse Drives
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

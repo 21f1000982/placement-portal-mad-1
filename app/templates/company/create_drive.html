@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Create Drive - Company{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Create Placement Drive</h4>
+    <a href="{{ url_for('company.drives') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Drives</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.job_title.label(class="form-label") }}
+                        {{ form.job_title(class="form-control" + (" is-invalid" if form.job_title.errors else ""), placeholder="e.g. Software Engineer") }}
+                        {% for error in form.job_title.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), placeholder="Brief description of the role and responsibilities") }}
+                        {% for error in form.description.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <hr class="my-3">
+                    <h6 class="text-muted mb-3">Eligibility Criteria</h6>
+
+                    <div class="mb-3">
+                        {{ form.el_branch.label(class="form-label") }}
+                        {{ form.el_branch(class="form-control" + (" is-invalid" if form.el_branch.errors else ""), placeholder="e.g. CSE, ECE, IT") }}
+                        {% for error in form.el_branch.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col mb-3">
+                            {{ form.el_cgpa.label(class="form-label") }}
+                            {{ form.el_cgpa(class="form-control" + (" is-invalid" if form.el_cgpa.errors else ""), placeholder="e.g. 7.5") }}
+                            {% for error in form.el_cgpa.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col mb-3">
+                            {{ form.el_year.label(class="form-label") }}
+                            {{ form.el_year(class="form-control" + (" is-invalid" if form.el_year.errors else ""), placeholder="e.g. 3") }}
+                            {% for error in form.el_year.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col mb-3">
+                            {{ form.deadline.label(class="form-label") }}
+                            {{ form.deadline(class="form-control" + (" is-invalid" if form.deadline.errors else "")) }}
+                            {% for error in form.deadline.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100">
+                        <i class="bi bi-plus-lg me-2"></i>Create Drive
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

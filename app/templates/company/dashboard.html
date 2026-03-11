@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Company Dashboard{% endblock %}
+
+{% block content %}
+{# --- Header with collapsed company info --- #}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h4 class="mb-0 fw-semibold">{{ company.name }}</h4>
+                <p class="text-muted small mb-2">{{ company.description }}</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <span class="small text-muted"><i class="bi bi-person me-1"></i>{{ company.hr_name }}</span>
+                    <span class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ company.hr_contact }}</span>
+                    <span class="small"><i class="bi bi-globe me-1"></i><a href="{{ company.website }}" target="_blank" class="text-decoration-none">{{ company.website }}</a></span>
+                </div>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-2">
+                {% if company.approval_status == 'approved' %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                {% elif company.approval_status == 'pending' %}
+                    <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending Approval</span>
+                {% else %}
+                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                {% endif %}
+                <a href="{{ url_for('company.edit_profile') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-pencil me-1"></i>Edit Profile
+                </a>
+                {% if company.approval_status == 'approved' %}
+                <a href="{{ url_for('company.drive_create') }}" class="btn btn-sm btn-dark">
+                    <i class="bi bi-plus-lg me-1"></i>New Drive
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-briefcase me-1"></i>Total Drives</div>
+                <div class="fs-3 fw-semibold">{{ stats.total_drives }}</div>
+                <a href="{{ url_for('company.drives') }}" class="stretched-link small text-decoration-none text-secondary">View all →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-people me-1"></i>Total Applicants</div>
+                <div class="fs-3 fw-semibold">{{ stats.total_applicants }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-person-check me-1"></i>Shortlisted</div>
+                <div class="fs-3 fw-semibold">{{ stats.total_shortlisted }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-trophy me-1"></i>Selected</div>
+                <div class="fs-3 fw-semibold">{{ stats.total_selected }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# --- Drives Cards --- #}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="mb-0 text-muted">Your Placement Drives</h6>
+    <a href="{{ url_for('company.drives') }}" class="small text-decoration-none">View all →</a>
+</div>
+
+{% if drive_data %}
+<div class="row g-3">
+    {% for drive in drive_data %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h6 class="fw-semibold mb-0">{{ drive.job_title }}</h6>
+                    {% if drive.status == 'approved' %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                    {% elif drive.status == 'pending' %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>
+                    {% elif drive.status == 'rejected' %}
+                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                    {% elif drive.status == 'closed' %}
+                        <span class="badge bg-secondary"><i class="bi bi-lock me-1"></i>Closed</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-muted small mb-2">
+                    <i class="bi bi-calendar-event me-1"></i>Deadline: {{ drive.deadline.strftime('%d %b %Y') }}
+                </p>
+
+                <hr class="my-2">
+
+                <div class="row text-center g-0">
+                    <div class="col border-end">
+                        <div class="small text-muted">Applied</div>
+                        <div class="fw-semibold">{{ drive.applied }}</div>
+                    </div>
+                    <div class="col border-end">
+                        <div class="small text-muted">Shortlisted</div>
+                        <div class="fw-semibold">{{ drive.shortlisted }}</div>
+                    </div>
+                    <div class="col border-end">
+                        <div class="small text-muted">Selected</div>
+                        <div class="fw-semibold">{{ drive.selected }}</div>
+                    </div>
+                    <div class="col">
+                        <div class="small text-muted">Rejected</div>
+                        <div class="fw-semibold">{{ drive.rejected }}</div>
+                    </div>
+                </div>
+
+            </div>
+
+            {% if drive.status in ['approved', 'closed'] %}
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('company.drive_applications', drive_id=drive.id) }}"
+                   class="btn btn-sm btn-outline-primary w-100">
+                    <i class="bi bi-people me-1"></i>View Applicants
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="text-center text-muted py-4">
+    <i class="bi bi-briefcase fs-1 d-block mb-2"></i>
+    <p class="mb-1">No drives created yet.</p>
+    {% if company.approval_status == 'approved' %}
+    <a href="{{ url_for('company.drive_create') }}" class="btn btn-sm btn-dark mt-1">
+        <i class="bi bi-plus-lg me-1"></i>Create your first drive
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

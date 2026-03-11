@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Dashboard</h4>
+    <span class="text-muted small">Institute Placement Cell</span>
+</div>
+
+{# --- Stat Cards --- #}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-people me-1"></i>Students</div>
+                <div class="fs-3 fw-semibold">{{ data.student_num }}</div>
+                <a href="{{ url_for('admin.students') }}" class="stretched-link small text-decoration-none text-secondary">View all →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-building me-1"></i>Approved Companies</div>
+                <div class="fs-3 fw-semibold">{{ data.company_num }}</div>
+                <a href="{{ url_for('admin.companies') }}" class="stretched-link small text-decoration-none text-secondary">View all →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-briefcase me-1"></i>Active Drives</div>
+                <div class="fs-3 fw-semibold">{{ data.drives_num }}</div>
+                <a href="{{ url_for('admin.drives') }}" class="stretched-link small text-decoration-none text-secondary">View all →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1"><i class="bi bi-file-earmark-text me-1"></i>Total Applications</div>
+                <div class="fs-3 fw-semibold">{{ data.application_num }}</div>
+                <a href="{{ url_for('admin.view_application') }}" class="stretched-link small text-decoration-none text-secondary">View all →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# --- Charts Row --- #}
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title text-muted mb-3">Application Status Breakdown</h6>
+                <div style="max-height:220px;" class="d-flex justify-content-center">
+                    <canvas id="statusPieChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title text-muted mb-3">Applications per Company</h6>
+                <div style="max-height:220px;">
+                    <canvas id="companyBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# --- Quick Nav --- #}
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body d-flex flex-wrap gap-2">
+                <span class="text-muted small me-2 align-self-center">Quick links:</span>
+                <a href="{{ url_for('admin.students') }}" class="btn btn-sm btn-outline-dark">Manage Students</a>
+                <a href="{{ url_for('admin.companies') }}" class="btn btn-sm btn-outline-dark">Manage Companies</a>
+                <a href="{{ url_for('admin.drives') }}" class="btn btn-sm btn-outline-dark">Manage Drives</a>
+                <a href="{{ url_for('admin.view_application') }}" class="btn btn-sm btn-outline-dark">All Applications</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const applied     = {{ data.application_applied }};
+    const shortlisted = {{ data.application_shortlisted }};
+    const selected    = {{ data.application_selected }};
+    const rejected    = {{ data.application_rejected }};
+
+    const statusLabels  = ['Applied', 'Shortlisted', 'Selected', 'Rejected'];
+    const statusCounts  = [applied, shortlisted, selected, rejected];
+    const colors        = ['#0d6efd', '#ffc107', '#198754', '#dc3545'];
+
+    // Doughnut chart
+    new Chart(document.getElementById('statusPieChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{ data: statusCounts, backgroundColor: colors, borderWidth: 1 }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } },
+            cutout: '60%'
+        }
+    });
+
+    // Applications per company bar chart
+    const companyLabels = {{ data.company_labels | tojson }};
+    const companyCounts = {{ data.company_app_counts | tojson }};
+
+    new Chart(document.getElementById('companyBarChart'), {
+        type: 'bar',
+        data: {
+            labels: companyLabels,
+            datasets: [{
+                label: 'Applications',
+                data: companyCounts,
+                backgroundColor: '#0d6efd',
+                borderRadius: 4,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+</script>
+{% endblock %}
